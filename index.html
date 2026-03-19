@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Numerical Methods Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+ 
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:#eef7ec;color:#1a3a1a;min-height:100vh;overflow-x:hidden;}
+.leaf{position:fixed;pointer-events:none;z-index:0;opacity:0.25;animation:fall linear infinite;}
+@keyframes fall{0%{transform:translateY(-60px) rotate(0deg) translateX(0);}50%{transform:translateY(50vh) rotate(180deg) translateX(40px);}100%{transform:translateY(110vh) rotate(360deg) translateX(-20px);}}
+.app{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:1.5rem;}
+.header{text-align:center;padding:2rem 0 1.5rem;}
+.header h1{font-family:'Playfair Display',serif;font-size:2.2rem;color:#2d6a0a;letter-spacing:-0.5px;}
+.header p{color:#4a8a3a;font-size:0.95rem;margin-top:0.4rem;}
+.nav{display:flex;gap:0.5rem;justify-content:center;margin-bottom:1.5rem;flex-wrap:wrap;}
+.nav-btn{background:#fff;border:1.5px solid #b2d9a8;color:#3b6d11;padding:0.55rem 1.2rem;border-radius:50px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:500;transition:all 0.2s;}
+.nav-btn.active,.nav-btn:hover{background:#d4f0c8;border-color:#5cb85c;color:#1a4d0a;}
+.card{background:#ffffff;border:1px solid #c8e8be;border-radius:16px;padding:1.5rem;margin-bottom:1rem;box-shadow:0 2px 12px rgba(60,140,20,0.07);}
+.card h2{font-family:'Playfair Display',serif;color:#2d6a0a;font-size:1.2rem;margin-bottom:1rem;}
+.input-row{display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem;}
+.inp-group{flex:1;min-width:200px;}
+.inp-group label{display:block;font-size:0.8rem;color:#4a8a3a;margin-bottom:0.35rem;font-weight:500;}
+input[type=text],input[type=number]{width:100%;background:#f4fbf1;border:1.5px solid #b2d9a8;border-radius:10px;padding:0.6rem 0.9rem;color:#1a3a1a;font-family:'DM Sans',sans-serif;font-size:0.95rem;outline:none;transition:border 0.2s;}
+input:focus{border-color:#3d8a12;}
+.method-tabs{display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;}
+.tab{background:#f4fbf1;border:1.5px solid #b2d9a8;color:#4a8a3a;padding:0.45rem 1rem;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.85rem;transition:all 0.2s;}
+.tab.active{background:#d4f0c8;border-color:#3d8a12;color:#1a4d0a;font-weight:600;}
+.btn{background:#3d8a12;border:none;color:#fff;padding:0.65rem 1.5rem;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;transition:all 0.2s;margin-right:0.5rem;}
+.btn:hover{background:#2d6a0a;transform:translateY(-1px);}
+.btn.secondary{background:#f4fbf1;border:1.5px solid #b2d9a8;color:#3b6d11;}
+.btn.secondary:hover{background:#d4f0c8;}
+.btn.danger{background:#fff0f0;border:1.5px solid #f5c1c1;color:#a33;}
+.result-box{background:#f0faea;border:1.5px solid #7cba5a;border-radius:12px;padding:1rem 1.25rem;margin-top:1rem;}
+.result-box .label{font-size:0.8rem;color:#4a8a3a;}
+.result-box .value{font-size:1.5rem;font-family:'Playfair Display',serif;color:#2d6a0a;margin-top:0.2rem;}
+.iter-table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:0.88rem;}
+.iter-table th{background:#d4f0c8;color:#2d6a0a;padding:0.5rem 0.75rem;text-align:left;font-weight:600;}
+.iter-table td{padding:0.45rem 0.75rem;border-bottom:1px solid #e0f3d8;color:#1a3a1a;}
+.iter-table tr:hover td{background:#f4fbf1;}
+.chart-wrap{height:220px;margin-top:1rem;}
+.save-list{display:flex;flex-direction:column;gap:0.6rem;}
+.save-item{background:#f4fbf1;border:1px solid #c8e8be;border-radius:10px;padding:0.75rem 1rem;display:flex;justify-content:space-between;align-items:center;font-size:0.88rem;}
+.save-item .si-meta{color:#4a8a3a;font-size:0.78rem;margin-top:0.15rem;}
+.badge{background:#d4f0c8;border:1px solid #7cba5a;color:#2d6a0a;padding:2px 8px;border-radius:20px;font-size:0.75rem;margin-left:0.4rem;}
+.empty-state{text-align:center;padding:2.5rem;color:#7cba5a;}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;}
+.info-card{background:#f4fbf1;border:1px solid #c8e8be;border-radius:12px;padding:1.1rem;}
+.info-card h3{color:#2d6a0a;font-size:0.95rem;margin-bottom:0.5rem;font-family:'Playfair Display',serif;}
+.info-card p{color:#4a8a3a;font-size:0.82rem;line-height:1.6;}
+.page{display:none;}.page.active{display:block;}
+.toast{position:fixed;bottom:2rem;right:2rem;background:#3d8a12;color:#fff;padding:0.75rem 1.25rem;border-radius:10px;font-size:0.88rem;z-index:100;transform:translateY(80px);transition:transform 0.3s;pointer-events:none;}
+.toast.show{transform:translateY(0);}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#3d8a12;display:inline-block;margin-right:6px;}
+</style>
+</head>
+<body>
+<div id="leaves"></div>
+<div class="app">
+  <div class="header">
+    <div style="font-size:2.5rem;margin-bottom:0.5rem;">&#127807;</div>
+    <h1>Numerical Methods Calculator</h1>
+    <p>Newton-Raphson &middot; Taylor Series &middot; Lagrange Interpolation</p>
+  </div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="goPage('calculator',this)">&#129518; Calculator</button>
+    <button class="nav-btn" onclick="goPage('saved',this)">&#128190; Saved Results</button>
+    <button class="nav-btn" onclick="goPage('guide',this)">&#128218; Method Guide</button>
+ 
+  </div>
+ 
+  <div id="page-calculator" class="page active">
+    <div class="card">
+      <h2>Define Your Function</h2>
+      <div class="input-row">
+        <div class="inp-group">
+          <label>Function f(x) &mdash; use JS math syntax</label>
+          <input type="text" id="expr" value="x*x - 2" placeholder="e.g. x*x - 2"/>
+        </div>
+        <div class="inp-group" style="max-width:180px;">
+          <label>Initial Guess / x value</label>
+          <input type="number" id="guess" value="1" step="0.1"/>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Choose Method</h2>
+      <div class="method-tabs">
+        <button class="tab active" id="tab-newton" onclick="setMethod('newton')">Newton-Raphson</button>
+        <button class="tab" id="tab-taylor" onclick="setMethod('taylor')">Taylor Series</button>
+        <button class="tab" id="tab-lagrange" onclick="setMethod('lagrange')">Lagrange</button>
+      </div>
+      <div id="desc-newton" style="color:#4a8a3a;font-size:0.85rem;margin-bottom:1rem;">Finds the root of f(x)=0 iteratively using f(x)/f'(x) correction.</div>
+      <div id="desc-taylor" style="display:none;color:#4a8a3a;font-size:0.85rem;margin-bottom:1rem;">First-order Taylor expansion around x=0: f(x) approx f(0) + f'(0)x</div>
+      <div id="desc-lagrange" style="display:none;color:#4a8a3a;font-size:0.85rem;margin-bottom:1rem;">2-point Lagrange interpolation using x=1 and x=2 as base points.</div>
+      <button class="btn" onclick="calculate()">Calculate</button>
+      <button class="btn secondary" onclick="clearResult()">Clear</button>
+    </div>
+    <div id="result-section" style="display:none;">
+      <div class="card">
+        <h2>Result</h2>
+        <div class="result-box">
+          <div class="label" id="result-label">Root</div>
+          <div class="value" id="result-value">-</div>
+        </div>
+        <div style="overflow-x:auto;margin-top:1rem;">
+          <table class="iter-table">
+            <thead><tr><th>Iteration</th><th>Value</th><th>f(x)</th></tr></thead>
+            <tbody id="iter-body"></tbody>
+          </table>
+        </div>
+        <div class="chart-wrap" id="chart-wrap"></div>
+        <div style="margin-top:1.25rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="btn" onclick="saveResult()">Save Result</button>
+ 
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div id="page-saved" class="page">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h2 style="margin:0;">Saved Results</h2>
+        <div>
+<button class="btn danger" onclick="clearAll()" style="margin-left:0.5rem;">Clear All</button>
+        </div>
+      </div>
+      <div id="saved-list"></div>
+    </div>
+  </div>
+ 
+  <div id="page-guide" class="page">
+    <div class="card">
+      <h2>Method Guide</h2>
+      <div class="info-grid">
+        <div class="info-card"><h3>Newton-Raphson</h3><p>An iterative root-finding method. Starting from x0, it refines: x1 = x0 - f(x0)/f'(x0). Converges quadratically near the root.</p></div>
+        <div class="info-card"><h3>Taylor Series</h3><p>Approximates a function using derivatives at x0=0: f(x) approx f(0) + f'(0)*x. Gives the linear behavior near x=0.</p></div>
+        <div class="info-card"><h3>Lagrange Interpolation</h3><p>Constructs a polynomial through (1, f(1)) and (2, f(2)): P(x) = y1*L1(x) + y2*L2(x). Estimates values between known points.</p></div>
+        <div class="info-card"><h3>Tips</h3><p>Use Math.sin(x), Math.cos(x), Math.exp(x), Math.log(x). Multiplication needs * (e.g. x*x not x2).</p></div>
+      </div>
+      <div style="margin-top:1.25rem;">
+        <p style="color:#4a8a3a;font-size:0.88rem;margin-bottom:0.75rem;">Example functions:</p>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="btn secondary" onclick="tryExpr('x*x - 2')">x^2 - 2</button>
+          <button class="btn secondary" onclick="tryExpr('Math.sin(x) - 0.5')">sin(x) - 0.5</button>
+          <button class="btn secondary" onclick="tryExpr('Math.exp(x) - 3')">exp(x) - 3</button>
+          <button class="btn secondary" onclick="tryExpr('x*x*x - x - 2')">x^3 - x - 2</button>
+          <button class="btn secondary" onclick="tryExpr('Math.log(x) - 1')">ln(x) - 1</button>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+ 
+</div>
+<div class="toast" id="toast"></div>
+<script>
+var leafShapes=['&#127811;','&#127807;','&#127810;'];
+var lc=document.getElementById('leaves');
+for(var i=0;i<22;i++){
+  var l=document.createElement('div');l.className='leaf';l.innerHTML=leafShapes[i%3];
+  l.style.cssText='left:'+Math.random()*100+'vw;font-size:'+(14+Math.random()*16)+'px;animation-duration:'+(8+Math.random()*12)+'s;animation-delay:'+(-Math.random()*12)+'s;';
+  lc.appendChild(l);
+}
+var currentMethod='newton',savedResults=[],lastResult=null;
+function goPage(p,btn){
+  document.querySelectorAll('.page').forEach(function(x){x.classList.remove('active');});
+  document.querySelectorAll('.nav-btn').forEach(function(x){x.classList.remove('active');});
+  document.getElementById('page-'+p).classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(p==='saved')renderSaved();
+}
+function setMethod(m){
+  currentMethod=m;
+  document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});
+  document.getElementById('tab-'+m).classList.add('active');
+  ['newton','taylor','lagrange'].forEach(function(n){document.getElementById('desc-'+n).style.display=n===m?'block':'none';});
+}
+function evalF(expr,x){try{return new Function('x','Math','return '+expr)(x,Math);}catch(e){return NaN;}}
+function calculate(){
+  var expr=document.getElementById('expr').value.trim();
+  var guess=parseFloat(document.getElementById('guess').value);
+  if(!expr){showToast('Please enter a function');return;}
+  var points=[],result=NaN,h=0.0001;
+  if(currentMethod==='newton'){
+    var x=guess;
+    for(var i=0;i<8;i++){
+      var fx=evalF(expr,x),dfx=(evalF(expr,x+h)-fx)/h;
+      if(Math.abs(dfx)<1e-12)break;
+      var x1=x-fx/dfx;
+      points.push({iter:i+1,value:x1,fx:evalF(expr,x1)});
+      if(Math.abs(x1-x)<1e-10){x=x1;break;}
+      x=x1;
+    }
+    result=points.length?points[points.length-1].value:NaN;
+  }else if(currentMethod==='taylor'){
+    var f0=evalF(expr,0),df0=(evalF(expr,h)-f0)/h,approx=f0+df0*guess;
+    points=[{iter:1,value:approx,fx:evalF(expr,approx)}];result=approx;
+  }else{
+    var y1=evalF(expr,1),y2=evalF(expr,2),xv=guess;
+    var L=y1*((xv-2)/(1-2))+y2*((xv-1)/(2-1));
+    points=[{iter:1,value:L,fx:evalF(expr,L)}];result=L;
+  }
+  lastResult={method:currentMethod,expr:expr,guess:guess,result:result,points:points,time:new Date().toLocaleString()};
+  renderResult(result,points);
+  document.getElementById('result-section').style.display='block';
+}
+function renderResult(result,points){
+  var labels={newton:'Root found',taylor:'Approx. f(x)',lagrange:'Interpolated value'};
+  document.getElementById('result-label').innerText=labels[currentMethod]||'Result';
+  document.getElementById('result-value').innerText=isNaN(result)?'No convergence':result.toFixed(8);
+  document.getElementById('iter-body').innerHTML=points.map(function(p){return '<tr><td>'+p.iter+'</td><td>'+p.value.toFixed(8)+'</td><td>'+(isNaN(p.fx)?'-':p.fx.toFixed(6))+'</td></tr>';}).join('');
+  renderChart(points);
+}
+function renderChart(points){
+  var wrap=document.getElementById('chart-wrap');
+  if(!points.length){wrap.innerHTML='';return;}
+  var W=wrap.offsetWidth||600,H=200;
+  var vals=points.map(function(p){return p.value;});
+  var minV=Math.min.apply(null,vals),maxV=Math.max.apply(null,vals),range=maxV-minV||1;
+  var px=function(v,i){return 40+(W-60)*(i/(Math.max(points.length-1,1)));};
+  var py=function(v){return H-30-(H-50)*((v-minV)/range);};
+  var path='';
+  points.forEach(function(p,i){path+=(i===0?'M':'L')+px(p.value,i)+','+py(p.value);});
+  var dots=points.map(function(p,i){return '<circle cx="'+px(p.value,i)+'" cy="'+py(p.value)+'" r="5" fill="#3d8a12"/>';}).join('');
+  var xl=points.map(function(p,i){return '<text x="'+px(0,i)+'" y="'+(H-8)+'" fill="#4a8a3a" font-size="11" text-anchor="middle" font-family="DM Sans">'+p.iter+'</text>';}).join('');
+  wrap.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:'+H+'px;"><rect width="'+W+'" height="'+H+'" fill="#f4fbf1" rx="8"/><line x1="40" y1="'+(H-30)+'" x2="'+(W-20)+'" y2="'+(H-30)+'" stroke="#c8e8be" stroke-width="1"/><line x1="40" y1="10" x2="40" y2="'+(H-30)+'" stroke="#c8e8be" stroke-width="1"/><path d="'+path+'" fill="none" stroke="#3d8a12" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="'+path+' L'+px(0,points.length-1)+','+(H-30)+' L'+px(0,0)+','+(H-30)+' Z" fill="rgba(61,138,18,0.08)"/>'+dots+xl+'<text x="38" y="'+py(minV)+'" fill="#4a8a3a" font-size="10" text-anchor="end" font-family="DM Sans">'+minV.toFixed(2)+'</text><text x="38" y="'+py(maxV)+'" fill="#4a8a3a" font-size="10" text-anchor="end" font-family="DM Sans">'+maxV.toFixed(2)+'</text></svg>';
+}
+function clearResult(){document.getElementById('result-section').style.display='none';lastResult=null;}
+function saveResult(){if(!lastResult){showToast('Nothing to save yet!');return;}savedResults.unshift(Object.assign({},lastResult,{id:Date.now()}));showToast('Result saved!');}
+function renderSaved(){
+  var el=document.getElementById('saved-list');
+  if(!savedResults.length){el.innerHTML='<div class="empty-state">No saved results yet. Calculate something and hit Save!</div>';return;}
+  el.innerHTML=savedResults.map(function(r){return '<div class="save-item"><div><div><strong style="color:#2d6a0a;">f(x) = '+r.expr+'</strong><span class="badge">'+r.method+'</span></div><div class="si-meta">Guess: '+r.guess+' | Result: <strong>'+(isNaN(r.result)?'N/A':r.result.toFixed(8))+'</strong> | '+r.time+'</div></div></div>';}).join('');
+}
+function clearAll(){savedResults=[];renderSaved();showToast('All results cleared');}
+function tryExpr(e){
+  document.getElementById('expr').value=e;
+  document.querySelectorAll('.page').forEach(function(x){x.classList.remove('active');});
+  document.querySelectorAll('.nav-btn').forEach(function(x){x.classList.remove('active');});
+  document.getElementById('page-calculator').classList.add('active');
+  document.querySelector('.nav-btn').classList.add('active');
+  showToast('Expression loaded!');
+}
+function showToast(msg){var t=document.getElementById('toast');t.innerText=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2500);}
+ 
+</script>
+</body>
+</html>
